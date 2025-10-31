@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WatchOut Mzanzi - Blockchain Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #6366f1;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .integrity {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .integrity.valid {
+            border-left: 5px solid #10b981;
+        }
+
+        .integrity.invalid {
+            border-left: 5px solid #ef4444;
+        }
+
+        .integrity-text {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .integrity.valid .integrity-text {
+            color: #10b981;
+        }
+
+        .integrity.invalid .integrity-text {
+            color: #ef4444;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+        }
+
+        .btn.secondary {
+            background: #64748b;
+        }
+
+        .btn.secondary:hover {
+            background: #475569;
+        }
+
+        .blockchain {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .blockchain-header {
+            background: #f8fafc;
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .blockchain-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .block {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .block:last-child {
+            border-bottom: none;
+        }
+
+        .block:hover {
+            background: #f8fafc;
+        }
+
+        .block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .block-index {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .block-hash {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+            color: #666;
+            background: #f1f5f9;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .block-content {
+            margin-bottom: 15px;
+        }
+
+        .block-timestamp {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .report-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .report-type.emergency {
+            background: #fecaca;
+            color: #dc2626;
+        }
+
+        .report-type.urgent {
+            background: #fef3c7;
+            color: #f59e0b;
+        }
+
+        .report-type.normal {
+            background: #d1fae5;
+            color: #10b981;
+        }
+
+        .report-type.incident {
+            background: #e0e7ff;
+            color: #6366f1;
+        }
+
+        .report-type.text {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .block-data {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .data-row {
+            display: flex;
+            margin-bottom: 8px;
+        }
+
+        .data-label {
+            font-weight: 600;
+            color: #374151;
+            min-width: 100px;
+        }
+
+        .data-value {
+            color: #6b7280;
+            flex: 1;
+        }
+
+        .media-files {
+            margin-top: 10px;
+        }
+
+        .media-file {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin: 5px 0;
+            border-left: 3px solid #6366f1;
+        }
+
+        .media-icon {
+            margin-right: 8px;
+            font-size: 1.2em;
+        }
+
+        .media-info {
+            flex: 1;
+        }
+
+        .media-name {
+            font-weight: 500;
+            color: #374151;
+            font-size: 0.9em;
+        }
+
+        .media-details {
+            font-size: 0.8em;
+            color: #6b7280;
+        }
+
+        .previous-hash {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+            color: #9ca3af;
+            padding-top: 10px;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .error {
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .block-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .block-hash {
+                margin-top: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔗 Blockchain Viewer</h1>
+            <p>WatchOut Mzanzi - Safety Incident Reporting System</p>
+        </div>
+
+        <div class="stats" id="stats">
+            <!-- Stats will be loaded here -->
+        </div>
+
+        <div class="integrity" id="integrity">
+            <!-- Integrity status will be loaded here -->
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="loadBlockchain(false)">Refresh Blockchain</button>
+            <button class="btn secondary" onclick="loadBlockchain(true)">Include Media Files</button>
+            <button class="btn secondary" onclick="window.open('/chain', '_blank')">Raw JSON</button>
+        </div>
+
+        <div class="blockchain">
+            <div class="blockchain-header">
+                <div class="blockchain-title" id="blockchain-title">Loading blockchain...</div>
+            </div>
+            <div id="blockchain-content">
+                <div class="loading">Loading blockchain data...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentBlockchain = null;
+        let includeMedia = false;
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/stats');
+                const stats = await response.json();
+                
+                document.getElementById('stats').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-value">${stats.totalBlocks}</div>
+                        <div class="stat-label">Total Blocks</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${stats.latestBlock}</div>
+                        <div class="stat-label">Latest Block</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${Object.keys(stats.reportTypes || {}).length}</div>
+                        <div class="stat-label">Report Categories</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${new Date(stats.latestTimestamp).toLocaleDateString()}</div>
+                        <div class="stat-label">Latest Report</div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+
+        async function loadIntegrity() {
+            try {
+                const response = await fetch('/verify');
+                const integrity = await response.json();
+                
+                const integrityDiv = document.getElementById('integrity');
+                integrityDiv.className = `integrity ${integrity.isValid ? 'valid' : 'invalid'}`;
+                integrityDiv.innerHTML = `
+                    <div class="integrity-text">
+                        ${integrity.isValid ? '✓' : '✗'} ${integrity.message}
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Failed to load integrity:', error);
+            }
+        }
+
+        async function loadBlockchain(withMedia = false) {
+            includeMedia = withMedia;
+            
+            try {
+                document.getElementById('blockchain-content').innerHTML = '<div class="loading">Loading blockchain data...</div>';
+                document.getElementById('blockchain-title').textContent = 'Loading blockchain...';
+                
+                const [chainResponse, verifyResponse] = await Promise.all([
+                    fetch(withMedia ? '/chain?includeMedia=true' : '/chain'),
+                    fetch('/verify')
+                ]);
+                
+                const data = await chainResponse.json();
+                const verifyData = await verifyResponse.json();
+                
+                console.log('Verification data:', verifyData);
+                console.log('Tampered blocks:', verifyData.details ? verifyData.details.tamperedBlocks : 'None');
+                
+                currentBlockchain = data;
+                displayBlockchain(data, verifyData);
+            } catch (error) {
+                console.error('Failed to load blockchain:', error);
+                document.getElementById('blockchain-content').innerHTML = 
+                    '<div class="error">Failed to load blockchain data. Please check if the server is running.</div>';
+            }
+        }
+
+        function displayBlockchain(data, verifyData = null) {
+            const title = document.getElementById('blockchain-title');
+            const content = document.getElementById('blockchain-content');
+            
+            title.textContent = `Blockchain (${data.length} blocks)${includeMedia ? ' - with media files' : ''}`;
+            
+            if (!data.chain || data.chain.length === 0) {
+                content.innerHTML = '<div class="loading">No blocks found in the blockchain.</div>';
+                return;
+            }
+
+            const blocksHtml = data.chain.map(block => {
+                let blockData;
+                try {
+                    blockData = typeof block.data === 'string' ? JSON.parse(block.data) : block.data;
+                } catch {
+                    blockData = { description: block.data };
+                }
+
+                const isGenesis = block.index === 0;
+                const timestamp = new Date(block.timestamp).toLocaleString();
+                
+                // Check if this block is tampered - match by both index and hash for reliability
+                let isTampered = false;
+                let tamperingInfo = '';
+                if (verifyData && verifyData.details && verifyData.details.tamperedBlocks) {
+                    console.log(`Checking block ${block.index} (hash: ${block.hash.substring(0, 16)}) for tampering...`);
+                    
+                    // Try to match by index first, then by hash pattern
+                    let tamperedBlock = verifyData.details.tamperedBlocks.find(tb => tb.blockIndex === block.index);
+                    
+                    // If not found by index, try to match by hash (in case there's an index mismatch)
+                    if (!tamperedBlock) {
+                        tamperedBlock = verifyData.details.tamperedBlocks.find(tb => 
+                            tb.blockData && tb.blockData.hash === block.hash
+                        );
+                    }
+                    
+                    // Also check if this block has an obviously invalid hash (contains non-hex characters)
+                    const isInvalidHash = !/^[a-f0-9]+$/i.test(block.hash);
+                    
+                    if (tamperedBlock || isInvalidHash) {
+                        isTampered = true;
+                        if (tamperedBlock) {
+                            tamperingInfo = tamperedBlock.errors.map(e => e.type + ': ' + e.message).join(', ');
+                        } else if (isInvalidHash) {
+                            tamperingInfo = 'INVALID_HASH: Block hash contains non-hexadecimal characters';
+                        }
+                        console.log(`Block ${block.index} is tampered:`, tamperingInfo);
+                    } else {
+                        console.log(`Block ${block.index} is clean`);
+                    }
+                } else {
+                    console.log('No verification data available for tampering check');
+                }
+                
+                let reportTypeHtml = '';
+                if (blockData.reportType && !isGenesis) {
+                    reportTypeHtml = `<span class="report-type ${blockData.reportType.toLowerCase()}">${blockData.reportType}</span>`;
+                }
+
+                let dataRowsHtml = '';
+                if (!isGenesis) {
+                    dataRowsHtml = `
+                        ${blockData.location ? `<div class="data-row"><span class="data-label">Location:</span><span class="data-value">${blockData.location}</span></div>` : ''}
+                        ${blockData.description ? `<div class="data-row"><span class="data-label">Description:</span><span class="data-value">${blockData.description}</span></div>` : ''}
+                    `;
+                }
+
+                let mediaHtml = '';
+                if (block.media && block.media.length > 0) {
+                    const mediaFiles = block.media.map(media => {
+                        const icon = getFileIcon(media.fileType);
+                        const size = formatFileSize(media.fileSize);
+                        return `
+                            <div class="media-file">
+                                <span class="media-icon">${icon}</span>
+                                <div class="media-info">
+                                    <div class="media-name">${media.fileName}</div>
+                                    <div class="media-details">${media.fileType} • ${size}</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    mediaHtml = `<div class="media-files"><strong>Media Files:</strong>${mediaFiles}</div>`;
+                }
+
+                return `
+                    <div class="block" style="${isTampered ? 'border: 2px solid #ef4444; background-color: #fef2f2;' : ''}">
+                        <div class="block-header">
+                            <div class="block-index">
+                                ${isTampered ? '🚨 ' : ''}Block #${block.index}${isGenesis ? ' (Genesis)' : ''}${isTampered ? ' - TAMPERED!' : ''}
+                            </div>
+                            <div class="block-hash" style="${isTampered ? 'color: #ef4444; font-weight: bold;' : ''}">${block.hash.substring(0, 16)}...</div>
+                        </div>
+                        ${isTampered ? `<div style="background: #fee2e2; padding: 10px; border-radius: 5px; margin: 10px 0; color: #dc2626; font-weight: bold;">⚠️ TAMPERING DETECTED: ${tamperingInfo}</div>` : ''}
+                        <div class="block-content">
+                            <div class="block-timestamp">${timestamp}</div>
+                            ${reportTypeHtml}
+                            ${dataRowsHtml ? `<div class="block-data">${dataRowsHtml}</div>` : ''}
+                            ${mediaHtml}
+                        </div>
+                        <div class="previous-hash">Previous: ${block.previousHash.substring(0, 32)}...</div>
+                    </div>
+                `;
+            }).join('');
+
+            content.innerHTML = blocksHtml;
+        }
+
+        function getFileIcon(fileType) {
+            switch (fileType.toLowerCase()) {
+                case 'image': return '🖼️';
+                case 'video': return '🎥';
+                case 'audio': return '🎵';
+                case 'document': return '📄';
+                default: return '📎';
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            loadIntegrity();
+            loadBlockchain();
+            
+            // Refresh every 30 seconds
+            setInterval(() => {
+                loadStats();
+                loadIntegrity();
+                loadBlockchain(); // Also refresh blockchain to show updated tampering status
+            }, 30000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "example_reports": [
+    {
+      "reporter": "Fire Department",
+      "location": "Industrial District Building 45",
+      "description": "Fire hazard detected - faulty electrical wiring"
+    },
+    {
+      "reporter": "Police Department", 
+      "location": "School Zone on Oak Street",
+      "description": "Broken speed limit sign needs replacement"
+    },
+    {
+      "reporter": "Public Works",
+      "location": "Water Treatment Plant",
+      "description": "Minor leak detected in pipe section B-12"
+    },
+    {
+      "reporter": "Health Inspector",
+      "location": "Restaurant Row Downtown", 
+      "description": "Food safety violation reported at location 123"
+    },
+    {
+      "reporter": "Transit Authority",
+      "location": "Bus Stop Main & 3rd",
+      "description": "Damaged bus shelter glass creating safety risk"
+    }
+  ],
+  "demo_instructions": {
+    "submit_report": "curl -X POST http://localhost:3000/report -H 'Content-Type: application/json' -d '{\"reporter\": \"Your Name\", \"location\": \"Location\", \"description\": \"Description\"}'",
+    "view_chain": "curl http://localhost:3000/chain",
+    "verify_chain": "curl http://localhost:3000/verify"
+  }
+}

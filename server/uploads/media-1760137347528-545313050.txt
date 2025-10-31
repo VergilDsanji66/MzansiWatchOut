@@ -1,0 +1,16 @@
+SAFETY INCIDENT REPORT
+
+Date: October 11, 2025
+Reporter: Safety Inspector
+Location: Industrial Zone Building B
+Incident Type: Chemical Spill
+
+Description:
+A minor chemical spill occurred in the storage area. The spill has been contained and cleanup is in progress. No injuries reported.
+
+Actions Taken:
+- Area cordoned off
+- Emergency services notified
+- Cleanup crew dispatched
+
+Status: Under Control
